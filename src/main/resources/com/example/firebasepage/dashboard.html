@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare App Portal</title>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // TODO: Replace with your Firebase project configuration
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "your-app.firebaseapp.com",
+            projectId: "your-app",
+            storageBucket: "your-app.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Make db globally accessible for mock functions below
+        window.db = db;
+    </script>
+
+    <style>
+        :root {
+            --primary-blue: #2c3e50;
+            --secondary-blue: #3498db;
+            --bg-light: #ecf0f1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+        }
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+        }
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .nav-tabs button {
+            background: none;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--primary-blue);
+            transition: 0.3s;
+        }
+        .nav-tabs button:hover, .nav-tabs button.active {
+            border-bottom: 4px solid var(--secondary-blue);
+            color: var(--secondary-blue);
+        }
+        .tab-content {
+            display: none;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--secondary-blue);
+        }
+        .action-card button {
+            background-color: var(--secondary-blue);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        .action-card button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Healthcare Central App</h1>
+    <p>Unified Portal for Patients, Doctors, Hospitals, & Pharmacies</p>
+</header>
+
+<div class="nav-tabs">
+    <button class="tab-link active" onclick="openTab(event, 'Patients')">Patients</button>
+    <button class="tab-link" onclick="openTab(event, 'Doctors')">Doctors</button>
+    <button class="tab-link" onclick="openTab(event, 'Hospitals')">Hospitals</button>
+    <button class="tab-link" onclick="openTab(event, 'Pharmacies')">Pharmacies</button>
+</div>
+
+<div id="Patients" class="tab-content active">
+    <h2>Patient Dashboard</h2>
+    <div class="card-grid">
+        <div class="action-card">
+            <h3>Appointments</h3>
+            <p>Book and manage your visits.</p>
+            <button onclick="logAction('Patient: Search for Doctors & Book')">Book Appointment</button>
+        </div>
+        <div class="action-card">
+            <h3>Profile & History</h3>
+            <p>Manage profile and medical history.</p>
+            <button onclick="logAction('Patient: Manage Profile')">View Profile</button>
+        </div>
+        <div class="action-card">
+            <h3>Insurance & Alerts</h3>
+            <p>Update insurance and view prescription alerts.</p>
+            <button onclick="logAction('Patient: Update Insurance Info')">Update Insurance</button>
+        </div>
+    </div>
+</div>
+
+<div id="Doctors" class="tab-content">
+    <h2>Doctor Dashboard</h2>
+    <div class="card-grid">
+        <div class="action-card">
+            <h3>Schedule Management</h3>
+            <p>View and approve appointments. Set availability.</p>
+            <button onclick="logAction('Doctor: Set Availability Settings')">Manage Schedule</button>
+        </div>
+        <div class="action-card">
+            <h3>Patient Records</h3>
+            <p>View patient medical history.</p>
+            <button onclick="logAction('Doctor: View Patient Medical History')">View Records</button>
+        </div>
+        <div class="action-card">
+            <h3>Prescriptions</h3>
+            <p>Create and send e-prescriptions.</p>
+            <button onclick="logAction('Doctor: Send E-Prescription')">Send E-Rx</button>
+        </div>
+    </div>
+</div>
+
+<div id="Hospitals" class="tab-content">
+    <h2>Hospital Data Gateway</h2>
+    <div class="card-grid">
+        <div class="action-card">
+            <h3>Health Records</h3>
+            <p>Sync patient health records.</p>
+            <button onclick="logAction('Hospital: Sync Patient Health Records')">Sync Records</button>
+        </div>
+        <div class="action-card">
+            <h3>Diagnostics</h3>
+            <p>Upload diagnostic results securely.</p>
+            <button onclick="logAction('Hospital: Upload Diagnostic Results')">Upload Results</button>
+        </div>
+        <div class="action-card">
+            <h3>Discharge Summaries</h3>
+            <p>Send discharge summaries and appointment updates.</p>
+            <button onclick="logAction('Hospital: Send Discharge Summary')">Send Summary</button>
+        </div>
+    </div>
+</div>
+
+<div id="Pharmacies" class="tab-content">
+    <h2>Pharmacy Network</h2>
+    <div class="card-grid">
+        <div class="action-card">
+            <h3>E-Prescriptions</h3>
+            <p>Receive and process e-prescriptions.</p>
+            <button onclick="logAction('Pharmacy: Fetch E-Prescriptions')">Fetch E-Rx</button>
+        </div>
+        <div class="action-card">
+            <h3>Insurance Verification</h3>
+            <p>Verify patient insurance coverage.</p>
+            <button onclick="logAction('Pharmacy: Verify Insurance')">Verify Insurance</button>
+        </div>
+        <div class="action-card">
+            <h3>Safety Checks</h3>
+            <p>Check dosage and contraindications.</p>
+            <button onclick="logAction('Pharmacy: Check Dosage/Contraindications')">Run Safety Check</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab switching logic
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tab-link");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        document.getElementById(tabName).style.display = "block";
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    // Mock Firebase Interaction
+    function logAction(actionName) {
+        console.log("Action Triggered: " + actionName);
+        alert("Triggered Data Flow: " + actionName + "\n(This would write to Firebase Firestore in production.)");
+
+        /* Example Firestore Write:
+        try {
+        const docRef = await window.db.collection("systemLogs").add({
+        action: actionName,
+        timestamp: new Date()
+        });
+        console.log("Document written with ID: ", docRef.id);
+        } catch (e) {
+        console.error("Error adding document: ", e);
+        }
+        */
+    }
+</script>
+</body>
+</html>
